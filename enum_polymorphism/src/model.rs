@@ -8,10 +8,10 @@ pub enum Any {
     Box(BoxTypes)
 }
 
-/// A placeholder enum for various boed types. These are sewrialized as a
+/// A placeholder enum for various boxed types. These are serialized as a
 /// single value with a discriminator.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-#[serde(tag="type")]
+#[serde(tag="type", content="value")]
 pub enum BoxTypes {
     String(String),
     ArrayOfString(Vec<String>),
@@ -28,6 +28,7 @@ pub enum BoxTypes {
     ArrayOfCarnivore(Vec<Carnivore>),
     ArrayOfHerbivore(Vec<Herbivore>),
     ArrayOfLion(Vec<Lion>),
+    ArrayOfAny(Vec<Any>),
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -52,7 +53,7 @@ pub enum Animal {
 
 /// A struct to represent generic animals
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-#[serde(tag="type")]
+#[serde(tag="type", rename = "Animal")]
 pub struct AnimalStruct {
     pub name: String,
 }
@@ -72,7 +73,7 @@ pub enum Mammal {
 
 /// A struct to represent generic mammals
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-#[serde(tag="type")]
+#[serde(tag="type", rename = "Mammal")]
 pub struct MammalStruct {
     pub name: String,
     pub habitat: Habitat,
@@ -90,7 +91,7 @@ pub enum Carnivore {
 
 /// A struct to represent generic carnivores
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-#[serde(tag="type")]
+#[serde(tag="type", rename = "Carnivore")]
 pub struct CarnivoreStruct {
     pub name: String,
     pub habitat: Habitat,
@@ -107,7 +108,7 @@ pub enum Herbivore {
 
 /// A struct to represent generic herbivores
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-#[serde(tag="type")]
+#[serde(tag="type", rename = "Herbivore")]
 pub struct HerbivoreStruct {
     pub name: String,
     pub habitat: Habitat,

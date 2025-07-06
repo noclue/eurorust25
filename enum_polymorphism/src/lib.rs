@@ -296,4 +296,228 @@ mod tests {
             assert_eq!(deserialized, animal);
         }
     }
+
+    #[test]
+    fn test_any_type_basic() {
+        // Test basic Any type with Animal struct
+        let lion = Animal::new_lion("Simba".to_string(), Habitat::Grassland, 5, 12.5, 110);
+        let any_animal = Any::Struct(lion);
+        
+        let json = serde_json::to_string(&any_animal).unwrap();
+        println!("🦁 Any with Animal: {}", json);
+        
+        // Test deserialization
+        let deserialized: Any = serde_json::from_str(&json).unwrap();
+        assert_eq!(deserialized, any_animal);
+        
+        // Test BoxTypes with primitive
+        let any_string = Any::Box(BoxTypes::String("Hello World".to_string()));
+        let json = serde_json::to_string(&any_string).unwrap();
+        println!("📝 Any with String: {}", json);
+        
+        let deserialized: Any = serde_json::from_str(&json).unwrap();
+        assert_eq!(deserialized, any_string);
+    }
+
+    #[test]
+    fn test_box_types_primitives() {
+        // Test various primitive types
+        let test_cases = vec![
+            BoxTypes::String("Rust".to_string()),
+            BoxTypes::Integer(42),
+            BoxTypes::Float(3.14159),
+            BoxTypes::Boolean(true),
+            BoxTypes::Habitat(Habitat::Forest),
+        ];
+        
+        for box_type in test_cases {
+            let json = serde_json::to_string(&box_type).unwrap();
+            println!("📦 BoxType: {}", json);
+            
+            let deserialized: BoxTypes = serde_json::from_str(&json).unwrap();
+            assert_eq!(deserialized, box_type);
+        }
+    }
+
+    #[test]
+    fn test_box_types_arrays() {
+        // Test array types
+        let string_array = BoxTypes::ArrayOfString(vec![
+            "Lion".to_string(),
+            "Tiger".to_string(),
+            "Bear".to_string(),
+        ]);
+        
+        let json = serde_json::to_string(&string_array).unwrap();
+        println!("📝 String Array: {}", json);
+        
+        let integer_array = BoxTypes::ArrayOfInteger(vec![1, 2, 3, 42, 100]);
+        let json = serde_json::to_string(&integer_array).unwrap();
+        println!("🔢 Integer Array: {}", json);
+        
+        let habitat_array = BoxTypes::ArrayOfHabitat(vec![
+            Habitat::Forest,
+            Habitat::Desert,
+            Habitat::Ocean,
+        ]);
+        let json = serde_json::to_string(&habitat_array).unwrap();
+        println!("🏞️ Habitat Array: {}", json);
+    }
+
+    #[test]
+    fn test_array_of_mammals() {
+        // Create diverse mammals for testing
+        let mammals = vec![
+            Mammal::Generic(MammalStruct {
+                name: "Bat".to_string(),
+                habitat: Habitat::Forest,
+            }),
+            Mammal::Carnivore(Carnivore::Generic(CarnivoreStruct {
+                name: "Wolf".to_string(),
+                habitat: Habitat::Forest,
+                pack_size: 8,
+            })),
+            Mammal::Carnivore(Carnivore::Lion(Lion {
+                name: "Simba".to_string(),
+                habitat: Habitat::Grassland,
+                pack_size: 5,
+                mane_length: 12.5,
+                roar_volume: 110,
+            })),
+            Mammal::Herbivore(Herbivore::Generic(HerbivoreStruct {
+                name: "Deer".to_string(),
+                habitat: Habitat::Forest,
+                grazing_hours: 12,
+            })),
+        ];
+        
+        let mammal_array = BoxTypes::ArrayOfMammal(mammals);
+        let json = serde_json::to_string(&mammal_array).unwrap();
+        println!("🐾 Mammal Array: {}", json);
+        
+        // Test deserialization
+        let deserialized: BoxTypes = serde_json::from_str(&json).unwrap();
+        assert_eq!(deserialized, mammal_array);
+    }
+
+    #[test]
+    fn test_array_of_any_mixed_types() {
+        // This is the showcase test - mixed types in ArrayOfAny
+        let mixed_any_array = vec![
+            // Primitive string
+            Any::Box(BoxTypes::String("Hello from Any!".to_string())),
+            
+            // Enum value
+            Any::Box(BoxTypes::Habitat(Habitat::Mountains)),
+            
+            // Array of mammals with 3 different records
+            Any::Box(BoxTypes::ArrayOfMammal(vec![
+                Mammal::Generic(MammalStruct {
+                    name: "Flying Squirrel".to_string(),
+                    habitat: Habitat::Forest,
+                }),
+                Mammal::Carnivore(Carnivore::Generic(CarnivoreStruct {
+                    name: "Arctic Fox".to_string(),
+                    habitat: Habitat::Arctic,
+                    pack_size: 4,
+                })),
+                Mammal::Herbivore(Herbivore::Generic(HerbivoreStruct {
+                    name: "Mountain Goat".to_string(),
+                    habitat: Habitat::Mountains,
+                    grazing_hours: 8,
+                })),
+            ])),
+            
+            // Individual animal
+            Any::Struct(Animal::new_lion("Mufasa".to_string(), Habitat::Grassland, 7, 15.0, 120)),
+            
+            // Array of integers
+            Any::Box(BoxTypes::ArrayOfInteger(vec![10, 20, 30, 40, 50])),
+            
+            // Boolean
+            Any::Box(BoxTypes::Boolean(false)),
+            
+            // Array of strings
+            Any::Box(BoxTypes::ArrayOfString(vec![
+                "Alpha".to_string(),
+                "Beta".to_string(),
+                "Gamma".to_string(),
+            ])),
+        ];
+        
+        let array_of_any = BoxTypes::ArrayOfAny(mixed_any_array);
+        let json = serde_json::to_string_pretty(&array_of_any).unwrap();
+        
+        println!("🎯 ===== SHOWCASE: ArrayOfAny with Mixed Types =====");
+        println!("{}", json);
+        println!("🎯 ===============================================");
+        
+        // Test deserialization
+        let deserialized: BoxTypes = serde_json::from_str(&json).unwrap();
+        assert_eq!(deserialized, array_of_any);
+        
+        // Verify the structure
+        if let BoxTypes::ArrayOfAny(array) = &deserialized {
+            assert_eq!(array.len(), 7);
+            
+            // Check first element (string)
+            if let Any::Box(BoxTypes::String(s)) = &array[0] {
+                assert_eq!(s, "Hello from Any!");
+            } else {
+                panic!("Expected string in first position");
+            }
+            
+            // Check second element (enum)
+            if let Any::Box(BoxTypes::Habitat(h)) = &array[1] {
+                assert_eq!(*h, Habitat::Mountains);
+            } else {
+                panic!("Expected habitat in second position");
+            }
+            
+            // Check third element (array of mammals)
+            if let Any::Box(BoxTypes::ArrayOfMammal(mammals)) = &array[2] {
+                assert_eq!(mammals.len(), 3);
+                assert_eq!(mammals[0].name(), "Flying Squirrel");
+                assert_eq!(mammals[1].name(), "Arctic Fox");
+                assert_eq!(mammals[2].name(), "Mountain Goat");
+            } else {
+                panic!("Expected mammal array in third position");
+            }
+            
+            // Check fourth element (individual animal)
+            if let Any::Struct(Animal::Mammal(Mammal::Carnivore(Carnivore::Lion(lion)))) = &array[3] {
+                assert_eq!(lion.name, "Mufasa");
+                assert_eq!(lion.roar_volume, 120);
+            } else {
+                panic!("Expected lion in fourth position");
+            }
+        } else {
+            panic!("Expected ArrayOfAny");
+        }
+    }
+
+    #[test]
+    fn test_nested_any_arrays() {
+        // Test nested ArrayOfAny within ArrayOfAny
+        let nested_any = vec![
+            Any::Box(BoxTypes::String("Outer level".to_string())),
+            Any::Box(BoxTypes::ArrayOfAny(vec![
+                Any::Box(BoxTypes::String("Inner level 1".to_string())),
+                Any::Box(BoxTypes::Integer(999)),
+                Any::Struct(Animal::new_carnivore("Nested Wolf".to_string(), Habitat::Forest, 6)),
+            ])),
+            Any::Box(BoxTypes::Float(2.718)),
+        ];
+        
+        let nested_array = BoxTypes::ArrayOfAny(nested_any);
+        let json = serde_json::to_string_pretty(&nested_array).unwrap();
+        
+        println!("🔄 ===== NESTED ArrayOfAny =====");
+        println!("{}", json);
+        println!("🔄 ==============================");
+        
+        // Test deserialization
+        let deserialized: BoxTypes = serde_json::from_str(&json).unwrap();
+        assert_eq!(deserialized, nested_array);
+    }
 }
