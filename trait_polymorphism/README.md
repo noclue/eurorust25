@@ -34,9 +34,13 @@ Mammal (trait)
   - `friend` fields for polymorphic relationships
 
 ### 2. Framework vs Demo Code Separation
-- **Framework Code**: Utility functions in `casting.rs` for type operations
+- **Framework Code**: Clean trait-based utilities in `casting.rs`
+  - `CastTo<T>` trait for polymorphic trait casting
+  - `DowncastTo<T>` trait for concrete type downcasting
+  - Default implementations for checking (`can_cast_to()`, `can_downcast_to()`)
+  - **Comprehensive test suite**: 6 test functions covering all casting scenarios
 - **Demo Code**: Clean demonstration functions in `operations.rs` and `lib.rs`
-- **No unnecessary struct wrappers**: Functions are organized logically by purpose
+- **No function pollution**: Elegant trait-based API instead of helper functions
 
 ### 3. Four Core Polymorphism Operations
 
@@ -79,10 +83,11 @@ for carnivore in carnivores {
 }
 ```
 
-### 3. Polymorphic Serialization
+### 4. Polymorphic Serialization
 - Uses `typetag` for clean JSON serialization of trait objects
+- **Consistent type field**: `#[serde(tag = "type")]` ensures type discriminator appears in both direct struct and trait object serialization
 - Supports polymorphic `friend` fields
-- Maintains type information in JSON with discriminator fields
+- Maintains type information in JSON for proper deserialization
 
 ## Dependencies
 
@@ -121,10 +126,16 @@ demonstrate_type_identification(&animals);
 demonstrate_downcasting(&animals);
 demonstrate_polymorphic_operations(&animals);
 
-// Use framework utilities
-if is_carnivore(animal.as_ref()) {
-    let carnivore = as_carnivore(animal.as_ref()).unwrap();
-    println!("Pack size: {}", carnivore.pack_size());
+// Use framework trait-based utilities
+if CastTo::<dyn Carnivore>::can_cast_to(animal.as_ref()) {
+    if let Some(carnivore) = CastTo::<dyn Carnivore>::cast_to(animal.as_ref()) {
+        println!("Pack size: {}", carnivore.pack_size());
+    }
+}
+
+// Downcast to concrete types
+if let Some(lion) = DowncastTo::<Lion>::downcast_to(animal.as_ref()) {
+    println!("Mane length: {}", lion.mane_length);
 }
 ```
 

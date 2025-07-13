@@ -6,7 +6,7 @@ pub mod casting;
 pub use traits::{Animal, Mammal, Carnivore, Herbivore};
 pub use structs::{Lion, Elephant, Dog};
 pub use operations::*;
-pub use casting::*;
+pub use casting::{CastTo, DowncastTo};
 
 /// Demonstration runner for all four core polymorphism operations
 pub fn run_polymorphism_demo() {
@@ -51,16 +51,15 @@ mod tests {
             friend: None,
         });
         
-        let mut lion_with_friend = Lion {
+        let lion_with_friend = Lion {
             name: "Leo".to_string(),
             habitat: "Zoo".to_string(),
             gestation_period: 110,
             pack_size: 3,
             mane_length: 15.0,
             roar_volume: 105,
-            friend: None,
+            friend: Some(elephant_friend),
         };
-        lion_with_friend.friend = Some(elephant_friend);
         
         // Serialize to JSON
         let json = serde_json::to_string_pretty(&lion_with_friend)

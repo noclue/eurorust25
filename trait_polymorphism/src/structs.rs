@@ -3,6 +3,7 @@ use serde::{Deserialize, Serialize};
 
 /// Lion - a carnivorous mammal
 #[derive(Debug, Serialize, Deserialize)]
+#[serde(tag = "type")]
 pub struct Lion {
     pub name: String,
     pub habitat: String,
@@ -50,6 +51,7 @@ impl Carnivore for Lion {
 
 /// Elephant - a herbivorous mammal
 #[derive(Debug, Serialize, Deserialize)]
+#[serde(tag = "type")]
 pub struct Elephant {
     pub name: String,
     pub habitat: String,
@@ -98,6 +100,7 @@ impl Herbivore for Elephant {
 
 /// Dog - a carnivorous mammal (domestic)
 #[derive(Debug, Serialize, Deserialize)]
+#[serde(tag = "type")]
 pub struct Dog {
     pub name: String,
     pub habitat: String,
@@ -140,5 +143,107 @@ impl Mammal for Dog {
 impl Carnivore for Dog {
     fn pack_size(&self) -> u32 {
         self.pack_size
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::traits::Animal;
+    use serde_json;
+
+    #[test]
+    fn test_struct_serialization_includes_type_field() {
+        println!("\n=== STRUCT SERIALIZATION WITH TYPE FIELD ===");
+        
+        let lion = Lion {
+            name: "Simba".to_string(),
+            habitat: "African Savanna".to_string(),
+            gestation_period: 110,
+            pack_size: 5,
+            mane_length: 12.5,
+            roar_volume: 110,
+            friend: None,
+        };
+        
+        let elephant = Elephant {
+            name: "Dumbo".to_string(),
+            habitat: "African Grassland".to_string(),
+            gestation_period: 645,
+            daily_food_intake: 150.0,
+            trunk_length: 150.0,
+            tusk_length: 80.0,
+            weight: 6000.0,
+            friend: None,
+        };
+        
+        let dog = Dog {
+            name: "Rex".to_string(),
+            habitat: "Human homes".to_string(),
+            gestation_period: 63,
+            pack_size: 1,
+            breed: "Golden Retriever".to_string(),
+            is_domestic: true,
+            friend: None,
+        };
+        
+        // Serialize concrete structs directly - should NOW have "type" field
+        let lion_json = serde_json::to_string_pretty(&lion).unwrap();
+        let elephant_json = serde_json::to_string_pretty(&elephant).unwrap();
+        let dog_json = serde_json::to_string_pretty(&dog).unwrap();
+        
+        println!("Direct Lion serialization:\n{}\n", lion_json);
+        println!("Direct Elephant serialization:\n{}\n", elephant_json);
+        println!("Direct Dog serialization:\n{}\n", dog_json);
+        
+        // Verify all structs have "type" field when serialized directly
+        assert!(lion_json.contains("\"type\": \"Lion\""), "Lion should have type field");
+        assert!(elephant_json.contains("\"type\": \"Elephant\""), "Elephant should have type field");
+        assert!(dog_json.contains("\"type\": \"Dog\""), "Dog should have type field");
+        
+        // Also test through trait objects to ensure consistency
+        let animals: Vec<Box<dyn Animal>> = vec![
+            Box::new(lion),
+            Box::new(elephant),
+            Box::new(dog),
+        ];
+        
+        println!("Trait object serialization:");
+        for animal in &animals {
+            let trait_json = serde_json::to_string_pretty(animal.as_ref()).unwrap();
+            println!("{}:\n{}\n", animal.get_type_name(), trait_json);
+            
+            // Verify trait object serialization also has type field
+            assert!(trait_json.contains("\"type\""), "Trait object should have type field");
+        }
+        
+        println!("✅ All serializations include type field successfully!");
+    }
+    
+    #[test]
+    fn test_struct_deserialization_with_type_field() {
+        println!("\n=== STRUCT DESERIALIZATION WITH TYPE FIELD ===");
+        
+        // JSON with explicit type field
+        let lion_json = r#"{
+            "type": "Lion",
+            "name": "Mufasa",
+            "habitat": "Pride Rock",
+            "gestation_period": 110,
+            "pack_size": 8,
+            "mane_length": 18.0,
+            "roar_volume": 130,
+            "friend": null
+        }"#;
+        
+        // Deserialize should work
+        let lion: Lion = serde_json::from_str(lion_json).unwrap();
+        println!("Deserialized Lion: {} from {}", lion.name, lion.habitat);
+        
+        assert_eq!(lion.name, "Mufasa");
+        assert_eq!(lion.habitat, "Pride Rock");
+        assert_eq!(lion.pack_size, 8);
+        
+        println!("✅ Deserialization with type field works correctly!");
     }
 }

@@ -1,5 +1,5 @@
 use crate::traits::{Animal, Mammal, Carnivore, Herbivore};
-use crate::casting::*;
+use crate::casting::{CastTo, DowncastTo};
 
 /// Demonstration functions for the four core polymorphism operations
 
@@ -62,10 +62,10 @@ pub fn demonstrate_type_identification(animals: &[Box<dyn Animal>]) {
         println!("{} is a {}", animal.name(), animal.get_type_name());
         
         // Check if it implements specific traits
-        if is_carnivore(animal.as_ref()) {
+        if CastTo::<dyn Carnivore>::can_cast_to(animal.as_ref()) {
             println!("  ↳ {} is a carnivore", animal.name());
         }
-        if is_herbivore(animal.as_ref()) {
+        if CastTo::<dyn Herbivore>::can_cast_to(animal.as_ref()) {
             println!("  ↳ {} is a herbivore", animal.name());
         }
     }
@@ -80,7 +80,7 @@ pub fn demonstrate_downcasting(animals: &[Box<dyn Animal>]) {
         println!("Attempting to downcast {}...", animal.name());
         
         // Try to downcast to Lion
-        if let Some(lion) = downcast_to_lion(animal.as_ref()) {
+        if let Some(lion) = DowncastTo::<crate::structs::Lion>::downcast_to(animal.as_ref()) {
             println!("  ✓ Successfully downcast to Lion! Mane length: {}cm", lion.mane_length);
             
             // Cross-trait cast: Animal -> Lion (which implements Carnivore)
@@ -89,7 +89,7 @@ pub fn demonstrate_downcasting(animals: &[Box<dyn Animal>]) {
         }
         
         // Try to downcast to Elephant
-        if let Some(elephant) = downcast_to_elephant(animal.as_ref()) {
+        if let Some(elephant) = DowncastTo::<crate::structs::Elephant>::downcast_to(animal.as_ref()) {
             println!("  ✓ Successfully downcast to Elephant! Weight: {}kg", elephant.weight);
             
             // Cross-trait cast: Animal -> Elephant (which implements Herbivore)
@@ -98,7 +98,7 @@ pub fn demonstrate_downcasting(animals: &[Box<dyn Animal>]) {
         }
         
         // Try to downcast to Dog
-        if let Some(dog) = downcast_to_dog(animal.as_ref()) {
+        if let Some(dog) = DowncastTo::<crate::structs::Dog>::downcast_to(animal.as_ref()) {
             println!("  ✓ Successfully downcast to Dog! Breed: {}", dog.breed);
         }
     }
@@ -116,7 +116,7 @@ pub fn demonstrate_polymorphic_operations(animals: &[Box<dyn Animal>]) {
     
     // Filter and process mammals - show gestation periods using trait accessors
     let mammals: Vec<&dyn Mammal> = animals.iter()
-        .filter_map(|a| as_mammal(a.as_ref()))
+        .filter_map(|a| CastTo::<dyn Mammal>::cast_to(a.as_ref()))
         .collect();
         
     println!("\nMammal gestation periods:");
@@ -126,7 +126,7 @@ pub fn demonstrate_polymorphic_operations(animals: &[Box<dyn Animal>]) {
     
     // Process carnivores specifically - show pack sizes using trait accessors
     let carnivores: Vec<&dyn Carnivore> = animals.iter()
-        .filter_map(|a| as_carnivore(a.as_ref()))
+        .filter_map(|a| CastTo::<dyn Carnivore>::cast_to(a.as_ref()))
         .collect();
         
     println!("\nCarnivore pack sizes:");
