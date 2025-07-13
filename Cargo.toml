@@ -1,7 +1,8 @@
 [workspace]
 members = [
     "enum_polymorphism",
-    "trait_hybrid"
+    "trait_hybrid",
+    "trait_polymorphism"
 ]
 resolver = "2"
 

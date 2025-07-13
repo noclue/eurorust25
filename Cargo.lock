@@ -243,6 +243,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "trait_polymorphism"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "typetag",
+]
+
+[[package]]
 name = "typeid"
 version = "1.0.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
