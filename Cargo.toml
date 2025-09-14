@@ -2,7 +2,8 @@
 members = [
     "enum_polymorphism",
     "trait_hybrid",
-    "trait_polymorphism"
+    "trait_polymorphism",
+    "mem_cast",
 ]
 resolver = "2"
 
