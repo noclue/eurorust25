@@ -37,6 +37,8 @@ pub mod polymorphism {
         }
     }
 
+    
+
     /// Operation 3: Downcasting (Explicit with Runtime Check)
     /// Extract specific variant data safely
     pub fn demonstrate_downcasting(animal: &Animal) -> Option<String> {
@@ -76,23 +78,6 @@ pub mod polymorphism {
             .collect()
     }
 
-    /// Demonstrate mammal-specific operations
-    /// This shows how you can work with just mammals
-    pub fn demonstrate_mammal_operations(animals: Vec<Animal>) -> Vec<String> {
-        animals.iter()
-            .filter_map(|animal| animal.as_mammal())
-            .map(|mammal| mammal.regulate_temperature())
-            .collect()
-    }
-
-    /// Demonstrate carnivore-specific operations
-    pub fn demonstrate_carnivore_operations(animals: Vec<Animal>) -> Vec<String> {
-        animals.iter()
-            .filter_map(|animal| animal.as_mammal())
-            .filter_map(|mammal| mammal.as_carnivore())
-            .map(|carnivore| carnivore.hunt())
-            .collect()
-    }
 }
 
 #[cfg(test)]
@@ -197,46 +182,6 @@ mod tests {
         assert_eq!(descriptions[4], "Fish lives in Unknown");
     }
 
-    #[test]
-    fn test_mammal_specific_operations() {
-        let zoo = vec![
-            Animal::new_lion("Simba".to_string(), Habitat::Grassland, 5, 12.5, 110),
-            Animal::new_carnivore("Wolf".to_string(), Habitat::Forest, 8),
-            Animal::new_herbivore("Deer".to_string(), Habitat::Forest, 12),
-            Animal::new_mammal("Bat".to_string(), Habitat::Forest),
-            Animal::new_generic("Fish".to_string()), // This should be filtered out
-        ];
-
-        let mammal_behaviors = demonstrate_mammal_operations(zoo);
-        
-        // Only mammals should be processed (4 out of 5)
-        assert_eq!(mammal_behaviors.len(), 4);
-        assert!(mammal_behaviors[0].contains("Simba"));
-        assert!(mammal_behaviors[0].contains("regulating body temperature"));
-        assert!(mammal_behaviors[1].contains("Wolf"));
-        assert!(mammal_behaviors[2].contains("Deer"));
-        assert!(mammal_behaviors[3].contains("Bat"));
-    }
-
-    #[test]
-    fn test_carnivore_specific_operations() {
-        let zoo = vec![
-            Animal::new_lion("Simba".to_string(), Habitat::Grassland, 5, 12.5, 110),
-            Animal::new_carnivore("Wolf".to_string(), Habitat::Forest, 8),
-            Animal::new_herbivore("Deer".to_string(), Habitat::Forest, 12),
-            Animal::new_mammal("Bat".to_string(), Habitat::Forest),
-            Animal::new_generic("Fish".to_string()),
-        ];
-
-        let carnivore_behaviors = demonstrate_carnivore_operations(zoo);
-        
-        // Only carnivores should be processed (2 out of 5)
-        assert_eq!(carnivore_behaviors.len(), 2);
-        assert!(carnivore_behaviors[0].contains("Simba"));
-        assert!(carnivore_behaviors[0].contains("hunting"));
-        assert!(carnivore_behaviors[1].contains("Wolf"));
-        assert!(carnivore_behaviors[1].contains("hunting"));
-    }
 
     #[test]
     fn test_lion_specific_behavior() {
