@@ -211,16 +211,6 @@ impl Mammal {
             _ => None,
         }
     }
-    
-    /// Mammal-specific behavior: regulate body temperature
-    pub fn regulate_temperature(&self) -> String {
-        format!("{} is regulating body temperature as a warm-blooded mammal", self.name())
-    }
-    
-    /// Mammal-specific behavior: produce milk
-    pub fn produce_milk(&self) -> String {
-        format!("{} is producing milk for offspring", self.name())
-    }
 }
 
 // Implementation for Carnivore (Order level)
@@ -261,11 +251,6 @@ impl Carnivore {
             _ => None,
         }
     }
-    
-    /// Carnivore-specific behavior: hunt
-    pub fn hunt(&self) -> String {
-        format!("{} is hunting with a pack of {}", self.name(), self.pack_size())
-    }
 }
 
 // Implementation for Herbivore (Order level)
@@ -289,11 +274,6 @@ impl Herbivore {
         match self {
             Herbivore::Generic(herbivore) => herbivore.grazing_hours,
         }
-    }
-    
-    /// Herbivore-specific behavior: graze
-    pub fn graze(&self) -> String {
-        format!("{} is grazing for {} hours per day", self.name(), self.grazing_hours())
     }
 }
 
