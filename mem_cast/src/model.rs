@@ -1,5 +1,6 @@
 use serde::{Deserialize, Serialize};
 
+
 /// Represents different habitats where animals can live
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub enum Habitat {
@@ -67,49 +68,6 @@ impl Mammal {
             habitat,
         })
     }
-
-    /// Get the name of the mammal
-    pub fn name(&self) -> &str {
-        &self.name
-    }
-
-    /// Get the habitat of the mammal
-    pub fn habitat(&self) -> &Habitat {
-        &self.habitat
-    }
-
-    /// Check if this mammal is a carnivore
-    pub fn is_carnivore(&self) -> bool {
-        self.struct_type.child_of(StructType::Carnivore)
-    }
-
-    /// Check if this mammal is a herbivore
-    pub fn is_herbivore(&self) -> bool {
-        self.struct_type.child_of(StructType::Herbivore)
-    }
-
-    /// Get the carnivore if this is a carnivore (safe downcast)
-    pub fn as_carnivore(&self) -> Option<&Carnivore> {
-        if self.is_carnivore() {
-            unsafe { Some(&*(self as *const Mammal as *const Carnivore)) }
-        } else {
-            None
-        }
-    }
-
-    /// Get the herbivore if this is a herbivore (safe downcast)
-    pub fn as_herbivore(&self) -> Option<&Herbivore> {
-        if self.is_herbivore() {
-            unsafe { Some(&*(self as *const Mammal as *const Herbivore)) }
-        } else {
-            None
-        }
-    }
-
-    /// Mammal-specific behavior: regulate body temperature
-    pub fn regulate_temperature(&self) -> String {
-        format!("{} is regulating body temperature as a warm-blooded mammal", self.name())
-    }
 }
 
 /// Level 3: Order - Carnivore (3 properties)
@@ -132,40 +90,6 @@ impl Carnivore {
             pack_size,
         })
     }
-
-    /// Get the name of the carnivore
-    pub fn name(&self) -> &str {
-        &self.name
-    }
-
-    /// Get the habitat of the carnivore
-    pub fn habitat(&self) -> &Habitat {
-        &self.habitat
-    }
-
-    /// Get the pack size of the carnivore
-    pub fn pack_size(&self) -> u32 {
-        self.pack_size
-    }
-
-    /// Check if this carnivore is a lion
-    pub fn is_lion(&self) -> bool {
-        self.struct_type == StructType::Lion
-    }
-
-    /// Get the lion if this is a lion (safe downcast)
-    pub fn as_lion(&self) -> Option<&Lion> {
-        if self.is_lion() {
-            unsafe { Some(&*(self as *const Carnivore as *const Lion)) }
-        } else {
-            None
-        }
-    }
-
-    /// Carnivore-specific behavior: hunt
-    pub fn hunt(&self) -> String {
-        format!("{} is hunting with a pack of {}", self.name(), self.pack_size())
-    }
 }
 
 /// Level 3: Order - Herbivore (3 properties)
@@ -187,26 +111,6 @@ impl Herbivore {
             habitat,
             grazing_hours,
         })
-    }
-
-    /// Get the name of the herbivore
-    pub fn name(&self) -> &str {
-        &self.name
-    }
-
-    /// Get the habitat of the herbivore
-    pub fn habitat(&self) -> &Habitat {
-        &self.habitat
-    }
-
-    /// Get the grazing hours of the herbivore
-    pub fn grazing_hours(&self) -> u32 {
-        self.grazing_hours
-    }
-
-    /// Herbivore-specific behavior: graze
-    pub fn graze(&self) -> String {
-        format!("{} is grazing for {} hours per day", self.name(), self.grazing_hours())
     }
 }
 
@@ -235,30 +139,6 @@ impl Lion {
         })
     }
 
-    /// Get the name of the lion
-    pub fn name(&self) -> &str {
-        &self.name
-    }
-
-    /// Get the habitat of the lion
-    pub fn habitat(&self) -> &Habitat {
-        &self.habitat
-    }
-
-    /// Get the pack size of the lion
-    pub fn pack_size(&self) -> u32 {
-        self.pack_size
-    }
-
-    /// Lion-specific behavior: roar
-    pub fn roar(&self) -> String {
-        format!("{} roars with volume {} dB!", self.name, self.roar_volume)
-    }
-
-    /// Lion-specific behavior: display mane
-    pub fn display_mane(&self) -> String {
-        format!("{} displays a magnificent mane of {} cm", self.name, self.mane_length)
-    }
 }
 
 /// Type discriminator for struct hierarchy
@@ -293,6 +173,7 @@ impl StructType {
 
 /// DomainObject trait for runtime type checking and casting
 pub trait VimAny {
+    /// Get the struct type of the object
     fn struct_type(&self) -> StructType;
     fn parent_of(other: StructType) -> bool where Self: Sized;
 }
@@ -386,62 +267,37 @@ mod tests {
     fn test_mammal_creation() {
         let mammal = Mammal::new("Bat".to_string(), Habitat::Forest);
         assert_eq!(mammal.struct_type, StructType::Mammal);
-        assert_eq!(mammal.name(), "Bat");
-        assert_eq!(mammal.habitat(), &Habitat::Forest);
+        assert_eq!(mammal.name, "Bat");
+        assert_eq!(mammal.habitat, Habitat::Forest);
     }
 
     #[test]
     fn test_carnivore_creation() {
         let carnivore = Carnivore::new("Wolf".to_string(), Habitat::Forest, 8);
         assert_eq!(carnivore.struct_type, StructType::Carnivore);
-        assert_eq!(carnivore.name(), "Wolf");
-        assert_eq!(carnivore.habitat(), &Habitat::Forest);
-        assert_eq!(carnivore.pack_size(), 8);
+        assert_eq!(carnivore.name, "Wolf");
+        assert_eq!(carnivore.habitat, Habitat::Forest);
+        assert_eq!(carnivore.pack_size, 8);
     }
 
     #[test]
     fn test_herbivore_creation() {
         let herbivore = Herbivore::new("Deer".to_string(), Habitat::Forest, 12);
         assert_eq!(herbivore.struct_type, StructType::Herbivore);
-        assert_eq!(herbivore.name(), "Deer");
-        assert_eq!(herbivore.habitat(), &Habitat::Forest);
-        assert_eq!(herbivore.grazing_hours(), 12);
+        assert_eq!(herbivore.name, "Deer");
+        assert_eq!(herbivore.habitat, Habitat::Forest);
+        assert_eq!(herbivore.grazing_hours, 12);
     }
 
     #[test]
     fn test_lion_creation() {
         let lion = Lion::new("Simba".to_string(), Habitat::Grassland, 5, 12.5, 110);
         assert_eq!(lion.struct_type, StructType::Lion);
-        assert_eq!(lion.name(), "Simba");
-        assert_eq!(lion.habitat(), &Habitat::Grassland);
-        assert_eq!(lion.pack_size(), 5);
+        assert_eq!(lion.name, "Simba");
+        assert_eq!(lion.habitat, Habitat::Grassland);
+        assert_eq!(lion.pack_size, 5);
         assert_eq!(lion.mane_length, 12.5);
         assert_eq!(lion.roar_volume, 110);
-    }
-
-    #[test]
-    fn test_lion_specific_behavior() {
-        let lion = Lion::new("Simba".to_string(), Habitat::Grassland, 5, 12.5, 110);
-        assert_eq!(lion.roar(), "Simba roars with volume 110 dB!");
-        assert_eq!(lion.display_mane(), "Simba displays a magnificent mane of 12.5 cm");
-    }
-
-    #[test]
-    fn test_mammal_behavior() {
-        let mammal = Mammal::new("Bat".to_string(), Habitat::Forest);
-        assert_eq!(mammal.regulate_temperature(), "Bat is regulating body temperature as a warm-blooded mammal");
-    }
-
-    #[test]
-    fn test_carnivore_behavior() {
-        let carnivore = Carnivore::new("Wolf".to_string(), Habitat::Forest, 8);
-        assert_eq!(carnivore.hunt(), "Wolf is hunting with a pack of 8");
-    }
-
-    #[test]
-    fn test_herbivore_behavior() {
-        let herbivore = Herbivore::new("Deer".to_string(), Habitat::Forest, 12);
-        assert_eq!(herbivore.graze(), "Deer is grazing for 12 hours per day");
     }
 
     #[test]
@@ -454,19 +310,19 @@ mod tests {
 
         let mammal = cast_ref::<Mammal>(animal);
         assert!(mammal.is_some());
-        assert_eq!(mammal.unwrap().name(), "Simba");
+        assert_eq!(mammal.unwrap().name, "Simba");
 
         // Test mammal -> carnivore
         let mammal_obj: &dyn VimAny = mammal.unwrap();
         let carnivore = cast_ref::<Carnivore>(mammal_obj);
         assert!(carnivore.is_some());
-        assert_eq!(carnivore.unwrap().name(), "Simba");
+        assert_eq!(carnivore.unwrap().name, "Simba");
 
         // Test carnivore -> lion
         let carnivore_obj: &dyn VimAny = carnivore.unwrap();
         let lion_casted = cast_ref::<Lion>(carnivore_obj);
         assert!(lion_casted.is_some());
-        assert_eq!(lion_casted.unwrap().name(), "Simba");
+        assert_eq!(lion_casted.unwrap().name, "Simba");
     }
 
     #[test]

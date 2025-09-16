@@ -147,43 +147,39 @@ mod tests {
             match obj.struct_type() {
                 StructType::Animal => {
                     if let Some(animal) = cast_ref::<Animal>(obj) {
-                        format!("Generic animal: {}", animal.name())
+                        format!("Generic animal: {}", animal.name)
                     } else {
                         "Unknown animal".to_string()
                     }
                 },
                 StructType::Mammal => {
                     if let Some(mammal) = cast_ref::<Mammal>(obj) {
-                        format!("Generic mammal: {}", mammal.name())
+                        format!("Generic mammal: {}", mammal.name)
                     } else {
                         "Unknown mammal".to_string()
                     }
                 },
                 StructType::Carnivore => {
                     if let Some(carnivore) = cast_ref::<Carnivore>(obj) {
-                        if carnivore.is_lion() {
-                            if let Some(lion) = carnivore.as_lion() {
-                                format!("Lion: {}", lion.name())
-                            } else {
-                                format!("Generic carnivore: {}", carnivore.name())
-                            }
+                        if let Some(lion) = cast_ref::<Lion>(carnivore) {
+                            format!("Lion: {}", lion.name)
                         } else {
-                            format!("Generic carnivore: {}", carnivore.name())
+                            format!("Generic carnivore: {}", carnivore.name)
                         }
                     } else {
-                        "Unknown carnivore".to_string()
+                        "Internal error. Cannot cast to carnivore".to_string()
                     }
                 },
                 StructType::Herbivore => {
                     if let Some(herbivore) = cast_ref::<Herbivore>(obj) {
-                        format!("Generic herbivore: {}", herbivore.name())
+                        format!("Generic herbivore: {}", herbivore.name)
                     } else {
                         "Unknown herbivore".to_string()
                     }
                 },
                 StructType::Lion => {
                     if let Some(lion) = cast_ref::<Lion>(obj) {
-                        format!("Lion: {}", lion.name())
+                        format!("Lion: {}", lion.name)
                     } else {
                         "Unknown lion".to_string()
                     }
@@ -211,7 +207,7 @@ mod tests {
                 StructType::Carnivore => {
                     if let Some(carnivore) = cast_ref::<Carnivore>(obj) {
                         Some(format!(
-                            "Carnivore with pack size: {}", carnivore.pack_size()
+                            "Carnivore with pack size: {}", carnivore.pack_size
                         ))
                     } else {
                         None
@@ -220,7 +216,7 @@ mod tests {
                 StructType::Herbivore => {
                     if let Some(herbivore) = cast_ref::<Herbivore>(obj) {
                         Some(format!(
-                            "Herbivore grazing {} hours", herbivore.grazing_hours()
+                            "Herbivore grazing {} hours", herbivore.grazing_hours
                         ))
                     } else {
                         None
@@ -243,7 +239,7 @@ mod tests {
                         StructType::Animal => "Unknown".to_string(),
                         StructType::Mammal | StructType::Carnivore | StructType::Herbivore | StructType::Lion => {
                             if let Some(mammal) = cast_ref::<Mammal>(animal.as_ref()) {
-                                format!("{:?}", mammal.habitat())
+                                format!("{:?}", mammal.habitat)
                             } else {
                                 "Unknown".to_string()
                             }
@@ -258,16 +254,15 @@ mod tests {
         pub fn demonstrate_mammal_operations(animals: Vec<Box<dyn VimAny>>) -> Vec<String> {
             animals.iter()
                 .filter_map(|animal| cast_ref::<Mammal>(animal.as_ref()))
-                .map(|mammal| mammal.regulate_temperature())
+                .map(|mammal| format!("{} is regulating body temperature as a warm-blooded mammal", mammal.name))
                 .collect()
         }
 
         /// Demonstrate carnivore-specific operations
         pub fn demonstrate_carnivore_operations(animals: Vec<Box<dyn VimAny>>) -> Vec<String> {
             animals.iter()
-                .filter_map(|animal| cast_ref::<Mammal>(animal.as_ref()))
-                .filter_map(|mammal| mammal.as_carnivore())
-                .map(|carnivore| carnivore.hunt())
+                .filter_map(|animal| cast_ref::<Carnivore>(animal.as_ref()))
+                .map(|carnivore| format!("{} is hunting with a pack of {}", carnivore.name, carnivore.pack_size))
                 .collect()
         }
     }
@@ -331,8 +326,8 @@ mod tests {
 
         // Test safe nested access
         if let Some(mammal_ref) = cast_ref::<Mammal>(&*lion) {
-            if let Some(carnivore_ref) = mammal_ref.as_carnivore() {
-                if let Some(lion_ref) = carnivore_ref.as_lion() {
+            if let Some(carnivore_ref) = cast_ref::<Carnivore>(mammal_ref) {
+                if let Some(lion_ref) = cast_ref::<Lion>(carnivore_ref) {
                     assert_eq!(lion_ref.mane_length, 12.5);
                     assert_eq!(lion_ref.roar_volume, 110);
                 }
@@ -406,15 +401,11 @@ mod tests {
         let lion = Lion::new("Simba".to_string(), Habitat::Grassland, 5, 12.5, 110);
 
         if let Some(mammal) = cast_ref::<Mammal>(&*lion) {
-            if let Some(carnivore) = mammal.as_carnivore() {
-                if let Some(lion_ref) = carnivore.as_lion() {
-                    let roar = lion_ref.roar();
-                    assert!(roar.contains("Simba"));
-                    assert!(roar.contains("110"));
-
-                    let mane = lion_ref.display_mane();
-                    assert!(mane.contains("Simba"));
-                    assert!(mane.contains("12.5"));
+            if let Some(carnivore) =  cast_ref::<Carnivore>(mammal) {
+                if let Some(lion_ref) = cast_ref::<Lion>(carnivore) {
+                    assert_eq!(lion_ref.name, "Simba");
+                    assert_eq!(lion_ref.mane_length, 12.5);
+                    assert_eq!(lion_ref.roar_volume, 110);
                 }
             }
         }
