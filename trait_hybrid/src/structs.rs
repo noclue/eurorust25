@@ -53,8 +53,6 @@ pub struct DataObject {
 #[repr(C, align(8))]
 pub struct Animal {
     pub name: String,
-    /// Extra fields that are not part of the schema. This is used to deserialize unknown data
-    /// types that come in a field of the current schema.
     #[serde(flatten, skip_serializing)]
     pub extra_fields_: HashMap<String, serde_json::Value>,
 }

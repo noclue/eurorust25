@@ -15,7 +15,14 @@ mod tests {
 
     #[test]
     fn test_lion_creation() {
-        let lion = Lion::new("Simba".to_string(), Habitat::Grassland, 5, 12.5, 110);
+        let lion = Lion {
+            name: "Simba".to_string(),
+            habitat: Habitat::Grassland,
+            pack_size: 5,
+            mane_length: 12.5,
+            roar_volume: 110,
+            ..Default::default()
+        };
 
         assert_eq!(lion.struct_type, StructType::Lion);
         assert!(lion.struct_type.child_of(StructType::Mammal));
@@ -23,9 +30,16 @@ mod tests {
 
     #[test]
     fn test_cast_ref() {
-        let lion = Lion::new("Simba".to_string(), Habitat::Grassland, 5, 12.5, 110);
+        let lion = Lion {
+            name: "Simba".to_string(),
+            habitat: Habitat::Grassland,
+            pack_size: 5,
+            mane_length: 12.5,
+            roar_volume: 110,
+            ..Default::default()
+        };
 
-        let animal: &dyn VimAny = &*lion;
+        let animal: &dyn VimAny = &lion;
         let casted: Option<&Mammal> = cast_ref(animal);
         assert!(casted.is_some());
         assert_eq!(casted.unwrap().name, "Simba");
@@ -33,9 +47,16 @@ mod tests {
 
     #[test]
     fn test_cast_ref_positive() {
-        let lion = Lion::new("Simba".to_string(), Habitat::Grassland, 5, 12.5, 110);
+        let lion = Lion {
+            name: "Simba".to_string(),
+            habitat: Habitat::Grassland,
+            pack_size: 5,
+            mane_length: 12.5,
+            roar_volume: 110,
+            ..Default::default()
+        };
 
-        let animal: &dyn VimAny = &*lion;
+        let animal: &dyn VimAny = &lion;
         let casted: Option<&Lion> = cast_ref(animal);
         assert!(casted.is_some());
         assert_eq!(casted.unwrap().name, "Simba");
@@ -43,18 +64,29 @@ mod tests {
 
     #[test]
     fn test_cast_ref_negative() {
-        let mammal = Mammal::new("Generic Mammal".to_string(), Habitat::Forest);
+        let mammal = Mammal {
+            name: "Generic Mammal".to_string(),
+            habitat: Habitat::Forest,
+            ..Default::default()
+        };
 
-        let animal: &dyn VimAny = &*mammal;
+        let animal: &dyn VimAny = &mammal;
         let casted: Option<&Lion> = cast_ref(animal);
         assert!(casted.is_none());
     }
 
     #[test]
     fn test_cast_ref_to_parent() {
-        let lion = Lion::new("Simba".to_string(), Habitat::Grassland, 5, 12.5, 110);
+        let lion = Lion {
+            name: "Simba".to_string(),
+            habitat: Habitat::Grassland,
+            pack_size: 5,
+            mane_length: 12.5,
+            roar_volume: 110,
+            ..Default::default()
+        };
 
-        let animal: &dyn VimAny = &*lion;
+        let animal: &dyn VimAny = &lion;
         let casted: Option<&Mammal> = cast_ref(animal);
         assert!(casted.is_some());
         assert_eq!(casted.unwrap().name, "Simba");
@@ -62,18 +94,30 @@ mod tests {
 
     #[test]
     fn test_cast_ref_to_unrelated() {
-        let herbivore = Herbivore::new("Deer".to_string(), Habitat::Grassland, 5);
+        let herbivore = Herbivore {
+            name: "Deer".to_string(),
+            habitat: Habitat::Grassland,
+            grazing_hours: 5,
+            ..Default::default()
+        };
 
-        let animal: &dyn VimAny = &*herbivore;
+        let animal: &dyn VimAny = &herbivore;
         let casted: Option<&Carnivore> = cast_ref(animal);
         assert!(casted.is_none());
     }
 
     #[test]
     fn test_cast_mut_positive() {
-        let mut lion = Lion::new("Simba".to_string(), Habitat::Grassland, 5, 12.5, 110);
+        let mut lion = Lion {
+            name: "Simba".to_string(),
+            habitat: Habitat::Grassland,
+            pack_size: 5,
+            mane_length: 12.5,
+            roar_volume: 110,
+            ..Default::default()
+        };
 
-        let animal: &mut dyn VimAny = &mut *lion;
+        let animal: &mut dyn VimAny = &mut lion;
         let casted: Option<&mut Lion> = cast_mut(animal);
         assert!(casted.is_some());
         let casted_lion = casted.unwrap();
@@ -83,18 +127,29 @@ mod tests {
 
     #[test]
     fn test_cast_mut_negative() {
-        let mut mammal = Mammal::new("Generic Mammal".to_string(), Habitat::Forest);
+        let mut mammal = Mammal {
+            name: "Generic Mammal".to_string(),
+            habitat: Habitat::Forest,
+            ..Default::default()
+        };
 
-        let animal: &mut dyn VimAny = &mut *mammal;
+        let animal: &mut dyn VimAny = &mut mammal;
         let casted: Option<&mut Lion> = cast_mut(animal);
         assert!(casted.is_none());
     }
 
     #[test]
     fn test_cast_mut_to_parent() {
-        let mut lion = Lion::new("Simba".to_string(), Habitat::Grassland, 5, 12.5, 110);
+        let mut lion = Lion {
+            name: "Simba".to_string(),
+            habitat: Habitat::Grassland,
+            pack_size: 5,
+            mane_length: 12.5,
+            roar_volume: 110,
+            ..Default::default()
+        };
 
-        let animal: &mut dyn VimAny = &mut *lion;
+        let animal: &mut dyn VimAny = &mut lion;
         let casted: Option<&mut Mammal> = cast_mut(animal);
         assert!(casted.is_some());
         let casted_mammal = casted.unwrap();
@@ -104,9 +159,14 @@ mod tests {
 
     #[test]
     fn test_cast_mut_to_unrelated() {
-        let mut herbivore = Herbivore::new("Deer".to_string(), Habitat::Grassland, 5);
+        let mut herbivore = Herbivore {
+            name: "Deer".to_string(),
+            habitat: Habitat::Grassland,
+            grazing_hours: 5,
+            ..Default::default()
+        };
 
-        let animal: &mut dyn VimAny = &mut *herbivore;
+        let animal: &mut dyn VimAny = &mut herbivore;
         let casted: Option<&mut Carnivore> = cast_mut(animal);
         assert!(casted.is_none());
     }
@@ -130,11 +190,35 @@ mod tests {
         pub fn demonstrate_upcasting() -> Vec<Box<dyn VimAny>> {
             vec![
                 // All of these are DomainObject trait objects - upcasting is automatic via Box
-                Box::new(*Animal::new("Fish".to_string())),
-                Box::new(*Mammal::new("Bat".to_string(), Habitat::Forest)),
-                Box::new(*Carnivore::new("Wolf".to_string(), Habitat::Forest, 8)),
-                Box::new(*Herbivore::new("Deer".to_string(), Habitat::Forest, 12)),
-                Box::new(*Lion::new("Simba".to_string(), Habitat::Grassland, 5, 12.5, 110)),
+                Box::new(Animal {
+                    name: "Fish".to_string(),
+                    ..Default::default()
+                }) as Box<dyn VimAny>,
+                Box::new(Mammal {
+                    name: "Bat".to_string(),
+                    habitat: Habitat::Forest,
+                    ..Default::default()
+                }) as Box<dyn VimAny>,
+                Box::new(Carnivore {
+                    name: "Wolf".to_string(),
+                    habitat: Habitat::Forest,
+                    pack_size: 8,
+                    ..Default::default()
+                }) as Box<dyn VimAny>,
+                Box::new(Herbivore {
+                    name: "Deer".to_string(),
+                    habitat: Habitat::Forest,
+                    grazing_hours: 12,
+                    ..Default::default()
+                }) as Box<dyn VimAny>,
+                Box::new(Lion {
+                    name: "Simba".to_string(),
+                    habitat: Habitat::Grassland,
+                    pack_size: 5,
+                    mane_length: 12.5,
+                    roar_volume: 110,
+                    ..Default::default()
+                }) as Box<dyn VimAny>,
             ]
         }
 
@@ -273,26 +357,50 @@ mod tests {
 
         // All animals are the same type - no casting needed
         assert_eq!(zoo.len(), 5);
-        assert_eq!(polymorphism::demonstrate_type_identification(&*zoo[0]), "Generic animal: Fish");
-        assert_eq!(polymorphism::demonstrate_type_identification(&*zoo[1]), "Generic mammal: Bat");
-        assert_eq!(polymorphism::demonstrate_type_identification(&*zoo[2]), "Generic carnivore: Wolf");
-        assert_eq!(polymorphism::demonstrate_type_identification(&*zoo[3]), "Generic herbivore: Deer");
-        assert_eq!(polymorphism::demonstrate_type_identification(&*zoo[4]), "Lion: Simba");
+        assert_eq!(polymorphism::demonstrate_type_identification(zoo[0].as_ref()), "Generic animal: Fish");
+        assert_eq!(polymorphism::demonstrate_type_identification(zoo[1].as_ref()), "Generic mammal: Bat");
+        assert_eq!(polymorphism::demonstrate_type_identification(zoo[2].as_ref()), "Generic carnivore: Wolf");
+        assert_eq!(polymorphism::demonstrate_type_identification(zoo[3].as_ref()), "Generic herbivore: Deer");
+        assert_eq!(polymorphism::demonstrate_type_identification(zoo[4].as_ref()), "Lion: Simba");
     }
 
     #[test]
     fn test_runtime_type_identification() {
-        let lion = Lion::new("Simba".to_string(), Habitat::Grassland, 5, 12.5, 110);
-        let carnivore = Carnivore::new("Wolf".to_string(), Habitat::Forest, 8);
-        let herbivore = Herbivore::new("Deer".to_string(), Habitat::Forest, 12);
-        let mammal = Mammal::new("Bat".to_string(), Habitat::Forest);
-        let animal = Animal::new("Fish".to_string());
+        let lion = Lion {
+            name: "Simba".to_string(),
+            habitat: Habitat::Grassland,
+            pack_size: 5,
+            mane_length: 12.5,
+            roar_volume: 110,
+            ..Default::default()
+        };
+        let carnivore = Carnivore {
+            name: "Wolf".to_string(),
+            habitat: Habitat::Forest,
+            pack_size: 8,
+            ..Default::default()
+        };
+        let herbivore = Herbivore {
+            name: "Deer".to_string(),
+            habitat: Habitat::Forest,
+            grazing_hours: 12,
+            ..Default::default()
+        };
+        let mammal = Mammal {
+            name: "Bat".to_string(),
+            habitat: Habitat::Forest,
+            ..Default::default()
+        };
+        let animal = Animal {
+            name: "Fish".to_string(),
+            ..Default::default()
+        };
 
-        assert_eq!(polymorphism::demonstrate_type_identification(&*lion), "Lion: Simba");
-        assert_eq!(polymorphism::demonstrate_type_identification(&*carnivore), "Generic carnivore: Wolf");
-        assert_eq!(polymorphism::demonstrate_type_identification(&*herbivore), "Generic herbivore: Deer");
-        assert_eq!(polymorphism::demonstrate_type_identification(&*mammal), "Generic mammal: Bat");
-        assert_eq!(polymorphism::demonstrate_type_identification(&*animal), "Generic animal: Fish");
+        assert_eq!(polymorphism::demonstrate_type_identification(&lion), "Lion: Simba");
+        assert_eq!(polymorphism::demonstrate_type_identification(&carnivore), "Generic carnivore: Wolf");
+        assert_eq!(polymorphism::demonstrate_type_identification(&herbivore), "Generic herbivore: Deer");
+        assert_eq!(polymorphism::demonstrate_type_identification(&mammal), "Generic mammal: Bat");
+        assert_eq!(polymorphism::demonstrate_type_identification(&animal), "Generic animal: Fish");
 
         // Test hierarchy checks using methods
         assert!(lion.struct_type().child_of(StructType::Mammal));
@@ -304,28 +412,49 @@ mod tests {
 
     #[test]
     fn test_downcasting() {
-        let lion = Lion::new("Simba".to_string(), Habitat::Grassland, 5, 12.5, 110);
-        let carnivore = Carnivore::new("Wolf".to_string(), Habitat::Forest, 8);
-        let herbivore = Herbivore::new("Deer".to_string(), Habitat::Forest, 12);
-        let mammal = Mammal::new("Bat".to_string(), Habitat::Forest);
+        let lion = Lion {
+            name: "Simba".to_string(),
+            habitat: Habitat::Grassland,
+            pack_size: 5,
+            mane_length: 12.5,
+            roar_volume: 110,
+            ..Default::default()
+        };
+        let carnivore = Carnivore {
+            name: "Wolf".to_string(),
+            habitat: Habitat::Forest,
+            pack_size: 8,
+            ..Default::default()
+        };
+        let herbivore = Herbivore {
+            name: "Deer".to_string(),
+            habitat: Habitat::Forest,
+            grazing_hours: 12,
+            ..Default::default()
+        };
+        let mammal = Mammal {
+            name: "Bat".to_string(),
+            habitat: Habitat::Forest,
+            ..Default::default()
+        };
 
         // Test downcasting through pattern matching
         assert_eq!(
-            polymorphism::demonstrate_downcasting(&*lion),
+            polymorphism::demonstrate_downcasting(&lion),
             Some("Lion with mane length: 12.5, roar volume: 110".to_string())
         );
         assert_eq!(
-            polymorphism::demonstrate_downcasting(&*carnivore),
+            polymorphism::demonstrate_downcasting(&carnivore),
             Some("Carnivore with pack size: 8".to_string())
         );
         assert_eq!(
-            polymorphism::demonstrate_downcasting(&*herbivore),
+            polymorphism::demonstrate_downcasting(&herbivore),
             Some("Herbivore grazing 12 hours".to_string())
         );
-        assert_eq!(polymorphism::demonstrate_downcasting(&*mammal), None);
+        assert_eq!(polymorphism::demonstrate_downcasting(&mammal), None);
 
         // Test safe nested access
-        if let Some(mammal_ref) = cast_ref::<Mammal>(&*lion) {
+        if let Some(mammal_ref) = cast_ref::<Mammal>(&lion) {
             if let Some(carnivore_ref) = cast_ref::<Carnivore>(mammal_ref) {
                 if let Some(lion_ref) = cast_ref::<Lion>(carnivore_ref) {
                     assert_eq!(lion_ref.mane_length, 12.5);
@@ -338,11 +467,35 @@ mod tests {
     #[test]
     fn test_polymorphic_collections() {
         let zoo = vec![
-            Box::new(*Animal::new("Fish".to_string())) as Box<dyn VimAny>,
-            Box::new(*Mammal::new("Bat".to_string(), Habitat::Forest)) as Box<dyn VimAny>,
-            Box::new(*Carnivore::new("Wolf".to_string(), Habitat::Forest, 8)) as Box<dyn VimAny>,
-            Box::new(*Herbivore::new("Deer".to_string(), Habitat::Forest, 12)) as Box<dyn VimAny>,
-            Box::new(*Lion::new("Simba".to_string(), Habitat::Grassland, 5, 12.5, 110)) as Box<dyn VimAny>,
+            Box::new(Animal {
+                name: "Fish".to_string(),
+                ..Default::default()
+            }) as Box<dyn VimAny>,
+            Box::new(Mammal {
+                name: "Bat".to_string(),
+                habitat: Habitat::Forest,
+                ..Default::default()
+            }) as Box<dyn VimAny>,
+            Box::new(Carnivore {
+                name: "Wolf".to_string(),
+                habitat: Habitat::Forest,
+                pack_size: 8,
+                ..Default::default()
+            }) as Box<dyn VimAny>,
+            Box::new(Herbivore {
+                name: "Deer".to_string(),
+                habitat: Habitat::Forest,
+                grazing_hours: 12,
+                ..Default::default()
+            }) as Box<dyn VimAny>,
+            Box::new(Lion {
+                name: "Simba".to_string(),
+                habitat: Habitat::Grassland,
+                pack_size: 5,
+                mane_length: 12.5,
+                roar_volume: 110,
+                ..Default::default()
+            }) as Box<dyn VimAny>,
         ];
 
         let descriptions = polymorphism::demonstrate_polymorphic_collections(zoo);
@@ -358,11 +511,35 @@ mod tests {
     #[test]
     fn test_mammal_specific_operations() {
         let zoo = vec![
-            Box::new(*Lion::new("Simba".to_string(), Habitat::Grassland, 5, 12.5, 110)) as Box<dyn VimAny>,
-            Box::new(*Carnivore::new("Wolf".to_string(), Habitat::Forest, 8)) as Box<dyn VimAny>,
-            Box::new(*Herbivore::new("Deer".to_string(), Habitat::Forest, 12)) as Box<dyn VimAny>,
-            Box::new(*Mammal::new("Bat".to_string(), Habitat::Forest)) as Box<dyn VimAny>,
-            Box::new(*Animal::new("Fish".to_string())) as Box<dyn VimAny>, // This should be filtered out
+            Box::new(Lion {
+                name: "Simba".to_string(),
+                habitat: Habitat::Grassland,
+                pack_size: 5,
+                mane_length: 12.5,
+                roar_volume: 110,
+                ..Default::default()
+            }) as Box<dyn VimAny>,
+            Box::new(Carnivore {
+                name: "Wolf".to_string(),
+                habitat: Habitat::Forest,
+                pack_size: 8,
+                ..Default::default()
+            }) as Box<dyn VimAny>,
+            Box::new(Herbivore {
+                name: "Deer".to_string(),
+                habitat: Habitat::Forest,
+                grazing_hours: 12,
+                ..Default::default()
+            }) as Box<dyn VimAny>,
+            Box::new(Mammal {
+                name: "Bat".to_string(),
+                habitat: Habitat::Forest,
+                ..Default::default()
+            }) as Box<dyn VimAny>,
+            Box::new(Animal {
+                name: "Fish".to_string(),
+                ..Default::default()
+            }) as Box<dyn VimAny>, // This should be filtered out
         ];
 
         let mammal_behaviors = polymorphism::demonstrate_mammal_operations(zoo);
@@ -379,11 +556,35 @@ mod tests {
     #[test]
     fn test_carnivore_specific_operations() {
         let zoo = vec![
-            Box::new(*Lion::new("Simba".to_string(), Habitat::Grassland, 5, 12.5, 110)) as Box<dyn VimAny>,
-            Box::new(*Carnivore::new("Wolf".to_string(), Habitat::Forest, 8)) as Box<dyn VimAny>,
-            Box::new(*Herbivore::new("Deer".to_string(), Habitat::Forest, 12)) as Box<dyn VimAny>,
-            Box::new(*Mammal::new("Bat".to_string(), Habitat::Forest)) as Box<dyn VimAny>,
-            Box::new(*Animal::new("Fish".to_string())) as Box<dyn VimAny>,
+            Box::new(Lion {
+                name: "Simba".to_string(),
+                habitat: Habitat::Grassland,
+                pack_size: 5,
+                mane_length: 12.5,
+                roar_volume: 110,
+                ..Default::default()
+            }) as Box<dyn VimAny>,
+            Box::new(Carnivore {
+                name: "Wolf".to_string(),
+                habitat: Habitat::Forest,
+                pack_size: 8,
+                ..Default::default()
+            }) as Box<dyn VimAny>,
+            Box::new(Herbivore {
+                name: "Deer".to_string(),
+                habitat: Habitat::Forest,
+                grazing_hours: 12,
+                ..Default::default()
+            }) as Box<dyn VimAny>,
+            Box::new(Mammal {
+                name: "Bat".to_string(),
+                habitat: Habitat::Forest,
+                ..Default::default()
+            }) as Box<dyn VimAny>,
+            Box::new(Animal {
+                name: "Fish".to_string(),
+                ..Default::default()
+            }) as Box<dyn VimAny>,
         ];
 
         let carnivore_behaviors = polymorphism::demonstrate_carnivore_operations(zoo);
@@ -398,9 +599,16 @@ mod tests {
 
     #[test]
     fn test_lion_specific_behavior() {
-        let lion = Lion::new("Simba".to_string(), Habitat::Grassland, 5, 12.5, 110);
+        let lion = Lion {
+            name: "Simba".to_string(),
+            habitat: Habitat::Grassland,
+            pack_size: 5,
+            mane_length: 12.5,
+            roar_volume: 110,
+            ..Default::default()
+        };
 
-        if let Some(mammal) = cast_ref::<Mammal>(&*lion) {
+        if let Some(mammal) = cast_ref::<Mammal>(&lion) {
             if let Some(carnivore) =  cast_ref::<Carnivore>(mammal) {
                 if let Some(lion_ref) = cast_ref::<Lion>(carnivore) {
                     assert_eq!(lion_ref.name, "Simba");

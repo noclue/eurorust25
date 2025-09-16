@@ -17,17 +17,18 @@ pub enum Habitat {
 #[repr(C, align(8))]
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Animal {
+    #[deprecated(note = "Use Default trait and curly brace initialization instead")]
     pub struct_type: StructType,
+
     pub name: String,
 }
 
-impl Animal {
-    /// Create a new generic animal
-    pub fn new(name: String) -> Box<Self> {
-        Box::new(Animal {
+impl Default for Animal {
+    fn default() -> Self {
+        Animal {
             struct_type: StructType::Animal,
-            name,
-        })
+            name: String::new(),
+        }
     }
 }
 
@@ -35,19 +36,21 @@ impl Animal {
 #[repr(C, align(8))]
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Mammal {
+    #[deprecated(note = "Use Default trait and curly brace initialization instead")]
     pub struct_type: StructType,
+
     pub name: String,
+
     pub habitat: Habitat,
 }
 
-impl Mammal {
-    /// Create a new generic mammal
-    pub fn new(name: String, habitat: Habitat) -> Box<Self> {
-        Box::new(Mammal {
+impl Default for Mammal {
+    fn default() -> Self {
+        Mammal {
             struct_type: StructType::Mammal,
-            name,
-            habitat,
-        })
+            name: String::new(),
+            habitat: Habitat::Forest,
+        }
     }
 }
 
@@ -55,21 +58,24 @@ impl Mammal {
 #[repr(C, align(8))]
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Carnivore {
+    #[deprecated(note = "Use Default trait and curly brace initialization instead")]
     pub struct_type: StructType,
+
     pub name: String,
+
     pub habitat: Habitat,
+
     pub pack_size: u32,
 }
 
-impl Carnivore {
-    /// Create a new generic carnivore
-    pub fn new(name: String, habitat: Habitat, pack_size: u32) -> Box<Self> {
-        Box::new(Carnivore {
+impl Default for Carnivore {
+    fn default() -> Self {
+        Carnivore {
             struct_type: StructType::Carnivore,
-            name,
-            habitat,
-            pack_size,
-        })
+            name: String::new(),
+            habitat: Habitat::Forest,
+            pack_size: 1,
+        }
     }
 }
 
@@ -77,21 +83,24 @@ impl Carnivore {
 #[repr(C, align(8))]
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Herbivore {
+    #[deprecated(note = "Use Default trait and curly brace initialization instead")]
     pub struct_type: StructType,
+
     pub name: String,
+
     pub habitat: Habitat,
+
     pub grazing_hours: u32,
 }
 
-impl Herbivore {
-    /// Create a new generic herbivore
-    pub fn new(name: String, habitat: Habitat, grazing_hours: u32) -> Box<Self> {
-        Box::new(Herbivore {
+impl Default for Herbivore {
+    fn default() -> Self {
+        Herbivore {
             struct_type: StructType::Herbivore,
-            name,
-            habitat,
-            grazing_hours,
-        })
+            name: String::new(),
+            habitat: Habitat::Grassland,
+            grazing_hours: 8,
+        }
     }
 }
 
@@ -99,27 +108,31 @@ impl Herbivore {
 #[repr(C, align(8))]
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Lion {
+    #[deprecated(note = "Use Default trait and curly brace initialization instead")]
     pub struct_type: StructType,
+
     pub name: String,
+
     pub habitat: Habitat,
+
     pub pack_size: u32,
+
     pub mane_length: f32,
+
     pub roar_volume: u32,
 }
 
-impl Lion {
-    /// Create a new lion
-    pub fn new(name: String, habitat: Habitat, pack_size: u32, mane_length: f32, roar_volume: u32) -> Box<Self> {
-        Box::new(Lion {
+impl Default for Lion {
+    fn default() -> Self {
+        Lion {
             struct_type: StructType::Lion,
-            name,
-            habitat,
-            pack_size,
-            mane_length,
-            roar_volume,
-        })
+            name: String::new(),
+            habitat: Habitat::Grassland,
+            pack_size: 1,
+            mane_length: 0.0,
+            roar_volume: 0,
+        }
     }
-
 }
 
 /// Type discriminator for struct hierarchy
@@ -239,23 +252,35 @@ mod tests {
 
     #[test]
     fn test_animal_creation() {
-        let animal = Animal::new("Fish".to_string());
+        let animal = Animal {
+            name: "Fish".to_string(),
+            ..Default::default()
+        };
         assert_eq!(animal.struct_type, StructType::Animal);
         assert_eq!(animal.name, "Fish");
     }
 
     #[test]
     fn test_mammal_creation() {
-        let mammal = Mammal::new("Bat".to_string(), Habitat::Forest);
-        assert_eq!(mammal.struct_type, StructType::Mammal);
+        let mammal = Mammal {
+            name: "Bat".to_string(),
+            habitat: Habitat::Forest,
+            ..Default::default()
+        };
+        assert_eq!(mammal.struct_type(), StructType::Mammal);
         assert_eq!(mammal.name, "Bat");
         assert_eq!(mammal.habitat, Habitat::Forest);
     }
 
     #[test]
     fn test_carnivore_creation() {
-        let carnivore = Carnivore::new("Wolf".to_string(), Habitat::Forest, 8);
-        assert_eq!(carnivore.struct_type, StructType::Carnivore);
+        let carnivore = Carnivore {
+            name: "Wolf".to_string(),
+            habitat: Habitat::Forest,
+            pack_size: 8,
+            ..Default::default()
+        };
+        assert_eq!(carnivore.struct_type(), StructType::Carnivore);
         assert_eq!(carnivore.name, "Wolf");
         assert_eq!(carnivore.habitat, Habitat::Forest);
         assert_eq!(carnivore.pack_size, 8);
@@ -263,8 +288,13 @@ mod tests {
 
     #[test]
     fn test_herbivore_creation() {
-        let herbivore = Herbivore::new("Deer".to_string(), Habitat::Forest, 12);
-        assert_eq!(herbivore.struct_type, StructType::Herbivore);
+        let herbivore = Herbivore {
+            name: "Deer".to_string(),
+            habitat: Habitat::Forest,
+            grazing_hours: 12,
+            ..Default::default()
+        };
+        assert_eq!(herbivore.struct_type(), StructType::Herbivore);
         assert_eq!(herbivore.name, "Deer");
         assert_eq!(herbivore.habitat, Habitat::Forest);
         assert_eq!(herbivore.grazing_hours, 12);
@@ -272,8 +302,15 @@ mod tests {
 
     #[test]
     fn test_lion_creation() {
-        let lion = Lion::new("Simba".to_string(), Habitat::Grassland, 5, 12.5, 110);
-        assert_eq!(lion.struct_type, StructType::Lion);
+        let lion = Lion {
+            name: "Simba".to_string(),
+            habitat: Habitat::Grassland,
+            pack_size: 5,
+            mane_length: 12.5,
+            roar_volume: 110,
+            ..Default::default()
+        };
+        assert_eq!(lion.struct_type(), StructType::Lion);
         assert_eq!(lion.name, "Simba");
         assert_eq!(lion.habitat, Habitat::Grassland);
         assert_eq!(lion.pack_size, 5);
@@ -283,10 +320,17 @@ mod tests {
 
     #[test]
     fn test_safe_downcasting() {
-        let lion = Lion::new("Simba".to_string(), Habitat::Grassland, 5, 12.5, 110);
+        let lion = Lion {
+            name: "Simba".to_string(),
+            habitat: Habitat::Grassland,
+            pack_size: 5,
+            mane_length: 12.5,
+            roar_volume: 110,
+            ..Default::default()
+        };
 
         // Test animal -> mammal
-        let animal: &dyn VimAny = &*lion;
+        let animal: &dyn VimAny = &lion;
         assert!(animal.struct_type().child_of(StructType::Animal));
 
         let mammal = cast_ref::<Mammal>(animal);
@@ -308,8 +352,12 @@ mod tests {
 
     #[test]
     fn test_invalid_downcasting() {
-        let mammal = Mammal::new("Bat".to_string(), Habitat::Forest);
-        let animal: &dyn VimAny = &*mammal;
+        let mammal = Mammal {
+            name: "Bat".to_string(),
+            habitat: Habitat::Forest,
+            ..Default::default()
+        };
+        let animal: &dyn VimAny = &mammal;
 
         // Try to cast mammal to lion (should fail)
         let lion = cast_ref::<Lion>(animal);
@@ -318,11 +366,18 @@ mod tests {
 
     #[test]
     fn test_serialization() {
-        let lion = Lion::new("Simba".to_string(), Habitat::Grassland, 5, 12.5, 110);
-        let json = serde_json::to_string(&*lion).unwrap();
+        let lion = Lion {
+            name: "Simba".to_string(),
+            habitat: Habitat::Grassland,
+            pack_size: 5,
+            mane_length: 12.5,
+            roar_volume: 110,
+            ..Default::default()
+        };
+        let json = serde_json::to_string(&lion).unwrap();
         println!("🦁 Serialized Lion: {}", json);
 
         let deserialized: Lion = serde_json::from_str(&json).unwrap();
-        assert_eq!(*lion, deserialized);
+        assert_eq!(lion, deserialized);
     }
 }
