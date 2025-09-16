@@ -29,25 +29,6 @@ impl Animal {
             name,
         })
     }
-
-    /// Get the name of the animal
-    pub fn name(&self) -> &str {
-        &self.name
-    }
-
-    /// Check if this animal is a mammal
-    pub fn is_mammal(&self) -> bool {
-        self.struct_type.child_of(StructType::Mammal)
-    }
-
-    /// Get the mammal if this is a mammal (safe downcast)
-    pub fn as_mammal(&self) -> Option<&Mammal> {
-        if self.is_mammal() {
-            unsafe { Some(&*(self as *const Animal as *const Mammal)) }
-        } else {
-            None
-        }
-    }
 }
 
 /// Level 2: Class - Mammal (2 properties)
@@ -260,7 +241,7 @@ mod tests {
     fn test_animal_creation() {
         let animal = Animal::new("Fish".to_string());
         assert_eq!(animal.struct_type, StructType::Animal);
-        assert_eq!(animal.name(), "Fish");
+        assert_eq!(animal.name, "Fish");
     }
 
     #[test]
