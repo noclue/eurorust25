@@ -24,8 +24,8 @@ mod tests {
             ..Default::default()
         };
 
-        assert_eq!(lion.struct_type, StructType::Lion);
-        assert!(lion.struct_type.child_of(StructType::Mammal));
+        assert_eq!(lion.struct_type(), StructType::Lion);
+        assert!(lion.struct_type().child_of(StructType::Lion));
     }
 
     #[test]

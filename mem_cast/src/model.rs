@@ -1,3 +1,4 @@
+
 use serde::{Deserialize, Serialize};
 
 
@@ -23,6 +24,7 @@ pub struct Animal {
     pub name: String,
 }
 
+#[allow(deprecated)]
 impl Default for Animal {
     fn default() -> Self {
         Animal {
@@ -44,6 +46,7 @@ pub struct Mammal {
     pub habitat: Habitat,
 }
 
+#[allow(deprecated)]
 impl Default for Mammal {
     fn default() -> Self {
         Mammal {
@@ -68,6 +71,7 @@ pub struct Carnivore {
     pub pack_size: u32,
 }
 
+#[allow(deprecated)]
 impl Default for Carnivore {
     fn default() -> Self {
         Carnivore {
@@ -83,6 +87,7 @@ impl Default for Carnivore {
 #[repr(C, align(8))]
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Herbivore {
+    #[allow(deprecated)]
     #[deprecated(note = "Use Default trait and curly brace initialization instead")]
     pub struct_type: StructType,
 
@@ -93,6 +98,7 @@ pub struct Herbivore {
     pub grazing_hours: u32,
 }
 
+#[allow(deprecated)]
 impl Default for Herbivore {
     fn default() -> Self {
         Herbivore {
@@ -108,6 +114,7 @@ impl Default for Herbivore {
 #[repr(C, align(8))]
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Lion {
+    #[allow(deprecated)]
     #[deprecated(note = "Use Default trait and curly brace initialization instead")]
     pub struct_type: StructType,
 
@@ -122,6 +129,7 @@ pub struct Lion {
     pub roar_volume: u32,
 }
 
+#[allow(deprecated)]
 impl Default for Lion {
     fn default() -> Self {
         Lion {
@@ -172,6 +180,7 @@ pub trait VimAny {
     fn parent_of(other: StructType) -> bool where Self: Sized;
 }
 
+#[allow(deprecated)]
 impl VimAny for Animal {
     fn struct_type(&self) -> StructType {
         self.struct_type
@@ -181,6 +190,7 @@ impl VimAny for Animal {
     }
 }
 
+#[allow(deprecated)]
 impl VimAny for Mammal {
     fn struct_type(&self) -> StructType {
         self.struct_type
@@ -190,6 +200,8 @@ impl VimAny for Mammal {
     }
 }
 
+
+#[allow(deprecated)]
 impl VimAny for Carnivore {
     fn struct_type(&self) -> StructType {
         self.struct_type
@@ -199,6 +211,7 @@ impl VimAny for Carnivore {
     }
 }
 
+#[allow(deprecated)]
 impl VimAny for Herbivore {
     fn struct_type(&self) -> StructType {
         self.struct_type
@@ -208,6 +221,8 @@ impl VimAny for Herbivore {
     }
 }
 
+
+#[allow(deprecated)]
 impl VimAny for Lion {
     fn struct_type(&self) -> StructType {
         self.struct_type
@@ -256,7 +271,7 @@ mod tests {
             name: "Fish".to_string(),
             ..Default::default()
         };
-        assert_eq!(animal.struct_type, StructType::Animal);
+        assert_eq!(animal.struct_type(), StructType::Animal);
         assert_eq!(animal.name, "Fish");
     }
 
