@@ -50,7 +50,6 @@ pub struct DataObject {
 
 #[derive(Debug, serde::Serialize, serde::Deserialize)]
 #[serde(tag = "_typeName")]
-#[repr(C, align(8))]
 pub struct Animal {
     pub name: String,
     #[serde(flatten, skip_serializing)]
@@ -161,7 +160,6 @@ impl<'de> de::Visitor<'de> for __CatVisitor {
 
 #[derive(Debug, serde::Serialize, serde::Deserialize)]
 #[serde(tag = "_typeName")]
-#[repr(C, align(8))]
 pub struct Plant {
     pub color: String,
 }

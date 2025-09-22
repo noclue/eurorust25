@@ -324,7 +324,7 @@ mod tests {
     //Deserialize into 'Box<dyn AnimalTrait>' and cast into Cat
     #[test]
     fn test_boxed_cat_from_json() {
-        let json = r#"{"_typeName":"Cat","name":"Whiskers","tricolor":true}"#;
+        let json: &'static str = r#"{"_typeName":"Cat","name":"Whiskers","tricolor":true}"#;
         let cat: Box<dyn AnimalTrait> = serde_json::from_str(json).unwrap();
         let cat: &Cat = cat.as_any_ref().downcast_ref().unwrap();
         assert_eq!(cat.name, "Whiskers");
@@ -383,48 +383,54 @@ mod tests {
         assert_eq!(json2, json);
     }
 
-    // Demonstrate the Dog builder
-    #[test]
-    fn test_dog_builder() {
-        let dog = Dog {
-            name: "Rex".to_string(),
-            breed: "German Shepherd".to_string(),
-        };
-        assert_eq!(dog.name, "Rex");
-        assert_eq!(dog.breed, "German Shepherd");
+    // === Conference Demo Tests ===
+    
+    fn new_dog() -> Dog {
+        Dog { name: "Rex".into(), breed: "Labrador".into() }
     }
-    // Demonstrate the Cat builder with a friend
-    // #[test]
-    // fn test_cat_builder() {
-    //     let dog_friend = DogBuilder::default()
-    //         .name("Rex".to_string())
-    //         .breed("German Shepherd".to_string())
-    //         .build()
-    //         .unwrap();
-    //     let cat = CatBuilder::default()
-    //         .name("Whiskers".to_string())
-    //         .tricolor(true)
-    //         .friend(Box::new(dog_friend))
-    //         .build()
-    //         .unwrap();
-    //     assert_eq!(cat.name, "Whiskers");
-    //     assert_eq!(cat.tricolor, true);
-    //     let dog_friend: &Dog = cast_ref(cat.friend.as_ref().unwrap().to_polymorphic_ref()).unwrap();
-    //     assert_eq!(dog_friend.name, "Rex");
-    //     assert_eq!(dog_friend.breed, "German Shepherd");
-    // }
 
-    // Demonstrate the Cat builder without a friend
-    #[test]
-    fn test_cat_builder_no_friend() {
-        let cat = Cat {
-            name: "Whiskers".to_string(),
-            tricolor: true,
-            friend: None,
-            data: None,
-        };
-        assert_eq!(cat.name, "Whiskers");
-        assert_eq!(cat.tricolor, true);
-        assert!(cat.friend.is_none());
+    fn new_plant() -> Plant {
+        Plant { color: "Green".to_string() }
     }
+
+    fn new_cat() -> Cat {
+        Cat { name: "Whiskers".into(), tricolor: true, friend: None, data: None }
+    }
+
+    #[test]
+    fn test_infallible_assignment_to_parent_refs() {
+        let animal: &dyn AnimalTrait = &new_dog(); // Always works
+        assert_eq!(animal.name(), "Rex");
+    }
+    
+    #[test]
+    fn test_runtime_type_tests_instance_of_assignable_from() {
+        assert!(<dyn AnimalTrait>::assignable_from(&new_dog())); // Dog is Animal
+        assert!(!<dyn AnimalTrait>::assignable_from(&new_plant())); // Plant is not Animal
+    }
+
+    #[test]
+    fn test_fallible_narrowing_to_descendant_type() {
+        let data_object: &dyn DataObjectTrait = &new_dog();
+        let animal: Option<&dyn AnimalTrait> = data_object.into_ref();
+        assert!(animal.is_some());
+        
+        let object: Option<&dyn DataObjectTrait> = animal.unwrap().into_ref();
+        assert!(object.is_some());
+        
+        let plant: Option<&dyn PlantTrait> = data_object.into_ref();
+        assert!(plant.is_none());    
+    }
+
+    #[test]
+    fn test_assign_child_objects_in_parent_vecs() {
+        let animals: Vec<Box<dyn AnimalTrait>> = vec![
+            Box::new(new_dog()),
+            Box::new(new_cat()),
+        ];    
+        assert_eq!(animals.len(), 2);
+        assert_eq!(animals[0].name(), "Rex");
+        assert_eq!(animals[1].name(), "Whiskers");
+    }
+
 }

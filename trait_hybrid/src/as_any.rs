@@ -29,10 +29,7 @@ impl AsAny for dyn any::Any {
 
 /// A trait to cast a trait object to Any. This is the first step in casting between traits
 /// objects.
-impl<T> AsAny for T
-where
-    T: Sized + 'static,
-{
+impl<T: Sized + 'static> AsAny for T {
     /// Cast a reference to Any trait.
     fn as_any_ref<'a>(&'a self) -> &'a dyn any::Any {
         self
